@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Meu Treino</title>
+<style>
+:root {
+  --g:#1D9E75;--gl:#E1F5EE;--gd:#0F6E56;
+  --bg:#F4F4F1;--card:#fff;--tx:#1a1a1a;--mu:#888;--bd:#E4E4DF;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);max-width:480px;margin:0 auto;min-height:100vh;}
+.hdr{background:var(--g);color:#fff;padding:52px 20px 22px;}
+.hdr-lbl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:5px;}
+.hdr-t{font-size:24px;font-weight:700;line-height:1.2;margin-bottom:3px;}
+.hdr-s{font-size:13px;opacity:.8;}
+.tabs{display:flex;gap:8px;padding:14px 16px 10px;background:var(--card);border-bottom:1px solid var(--bd);}
+.tab{flex:1;padding:9px 4px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--bd);background:var(--bg);color:var(--mu);text-align:center;transition:all .15s;}
+.tab.active{background:var(--g);color:#fff;border-color:var(--g);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px 4px;}
+.stat{background:var(--card);border-radius:12px;border:1px solid var(--bd);padding:11px 8px;text-align:center;}
+.sv{font-size:17px;font-weight:700;color:var(--g);}
+.sl{font-size:10px;color:var(--mu);margin-top:2px;}
+.slbl{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;padding:14px 16px 8px;}
+.list{padding:0 16px;}
+.card{background:var(--card);border-radius:var(--r);border:1.5px solid var(--bd);margin-bottom:10px;overflow:hidden;transition:border-color .2s;}
+.card.open{border-color:var(--g);}
+.ch{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none;}
+.num{width:30px;height:30px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--mu);flex-shrink:0;transition:all .2s;}
+.card.open .num{background:var(--g);color:#fff;}
+.inf{flex:1;min-width:0;}
+.en{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:4px;}
+.em{display:flex;align-items:center;gap:6px;}
+.es{font-size:12px;color:var(--mu);}
+.badge{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600;}
+.bc{background:var(--gl);color:var(--gd);}
+.bi{background:#F1EFE8;color:#666;}
+.chv{color:var(--mu);transition:transform .2s;flex-shrink:0;}
+.card.open .chv{transform:rotate(180deg);color:var(--g);}
+.body{display:none;border-top:1px solid var(--bd);}
+.card.open .body{display:block;}
+.abox{width:100%;height:190px;background:#f5f5f2;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.abox svg{width:100%;height:100%;}
+.det{padding:14px;}
+.dl{font-size:10px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.dt{font-size:13px;color:#444;line-height:1.6;}
+.mtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.mt{font-size:11px;background:var(--bg);color:var(--mu);padding:3px 9px;border-radius:99px;border:1px solid var(--bd);}
+.crd{margin:4px 16px 10px;background:var(--gl);border-radius:var(--r);padding:13px 15px;display:flex;align-items:center;gap:12px;}
+.ci{width:38px;height:38px;background:var(--g);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ct{font-size:14px;font-weight:700;color:var(--gd);}
+.cd{font-size:12px;color:var(--gd);opacity:.85;margin-top:2px;line-height:1.4;}
+.foot{margin:4px 16px 40px;background:var(--card);border-radius:12px;border:1px solid var(--bd);padding:12px 14px;font-size:12px;color:var(--mu);line-height:1.6;}
+.foot strong{color:var(--tx);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-lbl">Seu treino semanal</div>
+  <div class="hdr-t" id="ht">Treino A — Terça</div>
+  <div class="hdr-s" id="hs">Foco: Puxada + Quadríceps</div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="sw('a',this)">Terça</div>
+  <div class="tab" onclick="sw('b',this)">Quinta</div>
+  <div class="tab" onclick="sw('c',this)">Sexta</div>
+</div>
+<div class="stats">
+  <div class="stat"><div class="sv" id="se">6</div><div class="sl">exercícios</div></div>
+  <div class="stat"><div class="sv" id="ss">20</div><div class="sl">séries</div></div>
+  <div class="stat"><div class="sv">~60min</div><div class="sl">duração</div></div>
+</div>
+<div class="slbl">Exercícios</div>
+<div class="list" id="list"></div>
+<div class="crd">
+  <div class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+  <div><div class="ct">Cardio — 20 minutos</div><div class="cd">Após o treino. Esteira inclinada (3–5%) ou bike ergométrica em intensidade moderada-alta.</div></div>
+</div>
+<div class="foot"><strong>Descanso:</strong> 60–90s entre séries compostas · 45s nos isolados · 90–120s no terra</div>
+
+<script>
+const A={
+squat:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">AGACHAMENTO LIVRE</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<rect x="52" y="56" width="96" height="7" rx="3.5" fill="#777" id="A1"/>
+<g id="A2">
+  <circle cx="100" cy="48" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+  <line x1="100" y1="59" x2="100" y2="100" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+  <line x1="66" y1="62" x2="100" y2="62" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+  <line x1="100" y1="62" x2="134" y2="62" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+  <line x1="95" y1="100" x2="76" y2="138" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="105" y1="100" x2="124" y2="138" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="76" y1="138" x2="73" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <line x1="124" y1="138" x2="127" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="73" cy="163" rx="11" ry="4" fill="#333"/>
+  <ellipse cx="127" cy="163" rx="11" ry="4" fill="#333"/>
+</g>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">toca para ver a dica de execução</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,30;0,0" dur="2.2s" repeatCount="indefinite" xlink:href="#A1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,30;0,0" dur="2.2s" repeatCount="indefinite" xlink:href="#A2"/></svg>`,
+
+deadlift:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">LEVANTAMENTO TERRA</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<g id="B1">
+  <rect x="58" y="147" width="84" height="7" rx="3.5" fill="#777"/>
+  <circle cx="59" cy="150" r="11" fill="#555" stroke="#333" stroke-width="1.5"/>
+  <circle cx="141" cy="150" r="11" fill="#555" stroke="#333" stroke-width="1.5"/>
+</g>
+<g id="B2">
+  <circle cx="100" cy="58" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+  <line x1="100" y1="69" x2="100" y2="110" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+  <line x1="100" y1="110" x2="82" y2="148" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="100" y1="110" x2="118" y2="148" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="82" y1="148" x2="80" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <line x1="118" y1="148" x2="120" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <line x1="94" y1="102" x2="74" y2="148" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+  <line x1="106" y1="102" x2="126" y2="148" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+</g>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">costas retas · quadril desce · puxa forte</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,-32;0,0" dur="2.4s" repeatCount="indefinite" xlink:href="#B1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,-32;0,0" dur="2.4s" repeatCount="indefinite" xlink:href="#B2"/></svg>`,
+
+bench:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">SUPINO</text>
+<rect x="45" y="115" width="110" height="14" rx="5" fill="#ccc"/>
+<rect x="55" y="129" width="9" height="32" rx="3" fill="#aaa"/>
+<rect x="136" y="129" width="9" height="32" rx="3" fill="#aaa"/>
+<ellipse cx="100" cy="110" rx="42" ry="10" fill="#1D9E75" opacity=".8"/>
+<circle cx="148" cy="104" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<rect x="42" y="73" width="116" height="7" rx="3.5" fill="#777" id="C1"/>
+<circle cx="44" cy="76" r="10" fill="#555" id="C2"/>
+<circle cx="156" cy="76" r="10" fill="#555" id="C3"/>
+<line x1="117" y1="105" x2="100" y2="76" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="C4"/>
+<line x1="83" y1="105" x2="100" y2="76" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="C5"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">barra desce ao peito · sobe controlado</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,24;0,0" dur="2s" repeatCount="indefinite" xlink:href="#C1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,24;0,0" dur="2s" repeatCount="indefinite" xlink:href="#C2"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,24;0,0" dur="2s" repeatCount="indefinite" xlink:href="#C3"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,24;0,0" dur="2s" repeatCount="indefinite" xlink:href="#C4"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,24;0,0" dur="2s" repeatCount="indefinite" xlink:href="#C5"/></svg>`,
+
+row:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">REMADA</text>
+<line x1="30" y1="162" x2="170" y2="162" stroke="#ccc" stroke-width="2"/>
+<circle cx="130" cy="65" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="130" y1="76" x2="100" y2="108" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="100" y1="108" x2="87" y2="145" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="100" y1="108" x2="113" y2="145" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="87" y1="145" x2="85" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="113" y1="145" x2="115" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="117" y1="93" x2="72" y2="106" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="D1"/>
+<rect x="50" y="103" width="26" height="7" rx="3.5" fill="#777" id="D2"/>
+<circle cx="51" cy="106" r="8" fill="#555" id="D3"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">escápulas juntas · cotovelo rente ao corpo</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;20,0;0,0" dur="2s" repeatCount="indefinite" xlink:href="#D1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;20,0;0,0" dur="2s" repeatCount="indefinite" xlink:href="#D2"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;20,0;0,0" dur="2s" repeatCount="indefinite" xlink:href="#D3"/></svg>`,
+
+pulldown:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">PULLDOWN</text>
+<line x1="100" y1="28" x2="100" y2="58" stroke="#999" stroke-width="2"/>
+<rect x="58" y="58" width="84" height="7" rx="3.5" fill="#777" id="E1"/>
+<circle cx="140" cy="95" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="140" y1="106" x2="140" y2="145" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<rect x="115" y="138" width="50" height="11" rx="4" fill="#bbb"/>
+<line x1="132" y1="148" x2="128" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="148" y1="148" x2="152" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="136" y1="103" x2="104" y2="63" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="E2"/>
+<line x1="144" y1="103" x2="162" y2="63" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="E3"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">puxe até o peito · não balance o tronco</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,28;0,0" dur="2s" repeatCount="indefinite" xlink:href="#E1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,28;0,0" dur="2s" repeatCount="indefinite" xlink:href="#E2"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,28;0,0" dur="2s" repeatCount="indefinite" xlink:href="#E3"/></svg>`,
+
+press:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">DESENVOLVIMENTO</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<circle cx="100" cy="68" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="100" y1="79" x2="100" y2="125" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="100" y1="125" x2="83" y2="152" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="100" y1="125" x2="117" y2="152" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="94" y1="96" x2="66" y2="100" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="F1"/>
+<line x1="106" y1="96" x2="134" y2="100" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="F2"/>
+<rect x="57" y="97" width="14" height="6" rx="3" fill="#666" id="F3"/>
+<rect x="129" y="97" width="14" height="6" rx="3" fill="#666" id="F4"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">empurra pra cima · núcleo firme</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,-26;0,0" dur="2s" repeatCount="indefinite" xlink:href="#F1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,-26;0,0" dur="2s" repeatCount="indefinite" xlink:href="#F2"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,-26;0,0" dur="2s" repeatCount="indefinite" xlink:href="#F3"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,-26;0,0" dur="2s" repeatCount="indefinite" xlink:href="#F4"/></svg>`,
+
+legpress:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">LEG PRESS</text>
+<rect x="22" y="88" width="65" height="74" rx="5" fill="#ddd" stroke="#bbb" stroke-width="1.5"/>
+<rect x="113" y="55" width="65" height="95" rx="5" fill="#ccc" stroke="#bbb" stroke-width="1.5"/>
+<rect x="110" y="52" width="72" height="11" rx="4" fill="#888" id="G1"/>
+<circle cx="52" cy="98" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="52" y1="109" x2="52" y2="140" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="47" y1="133" x2="104" y2="100" stroke="#444" stroke-width="7" stroke-linecap="round" id="G2"/>
+<line x1="57" y1="133" x2="114" y2="100" stroke="#444" stroke-width="7" stroke-linecap="round" id="G3"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">pés na largura · não trave os joelhos</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;22,0;0,0" dur="2s" repeatCount="indefinite" xlink:href="#G1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;22,0;0,0" dur="2s" repeatCount="indefinite" xlink:href="#G2"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;22,0;0,0" dur="2s" repeatCount="indefinite" xlink:href="#G3"/></svg>`,
+
+goblet:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">AGACHAMENTO GOBLET</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<rect x="83" y="74" width="34" height="11" rx="4" fill="#666" id="H1"/>
+<g id="H2">
+  <circle cx="100" cy="60" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+  <line x1="100" y1="71" x2="100" y2="108" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+  <line x1="86" y1="82" x2="100" y2="78" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+  <line x1="114" y1="82" x2="100" y2="78" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+  <line x1="95" y1="108" x2="76" y2="142" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="105" y1="108" x2="124" y2="142" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="76" y1="142" x2="73" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <line x1="124" y1="142" x2="127" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="73" cy="163" rx="11" ry="4" fill="#333"/>
+  <ellipse cx="127" cy="163" rx="11" ry="4" fill="#333"/>
+</g>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">haltere no peito · postura ereta</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,30;0,0" dur="2.2s" repeatCount="indefinite" xlink:href="#H1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,30;0,0" dur="2.2s" repeatCount="indefinite" xlink:href="#H2"/></svg>`,
+
+curl:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">ROSCA DIRETA</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<circle cx="100" cy="62" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="100" y1="73" x2="100" y2="125" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="100" y1="125" x2="83" y2="152" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="100" y1="125" x2="117" y2="152" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="94" y1="98" x2="73" y2="120" stroke="#1D9E75" stroke-width="6" stroke-linecap="round"/>
+<line x1="73" y1="120" x2="76" y2="148" stroke="#1D9E75" stroke-width="6" stroke-linecap="round" id="I1"/>
+<rect x="69" y="145" width="18" height="7" rx="3.5" fill="#666" id="I2"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">cotovelos fixos · desce em 2 segundos</text>
+<animateTransform attributeName="transform" type="rotate" values="0 73 120;-55 73 120;0 73 120" dur="2s" repeatCount="indefinite" xlink:href="#I1"/>
+<animateTransform attributeName="transform" type="rotate" values="0 73 120;-55 73 120;0 73 120" dur="2s" repeatCount="indefinite" xlink:href="#I2"/></svg>`,
+
+triceps:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">TRÍCEPS CORDA</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<line x1="100" y1="28" x2="100" y2="58" stroke="#aaa" stroke-width="2"/>
+<rect x="87" y="56" width="26" height="7" rx="3.5" fill="#888"/>
+<circle cx="100" cy="59" r="6" fill="#666"/>
+<circle cx="100" cy="80" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="100" y1="91" x2="100" y2="135" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="100" y1="135" x2="85" y2="162" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="100" y1="135" x2="115" y2="162" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="95" y1="100" x2="80" y2="92" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+<line x1="105" y1="100" x2="120" y2="92" stroke="#1D9E75" stroke-width="5" stroke-linecap="round"/>
+<line x1="80" y1="92" x2="75" y2="122" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="J1"/>
+<line x1="120" y1="92" x2="125" y2="122" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="J2"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">abre a corda · cotovelos fixos</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;-10,15;0,0" dur="1.8s" repeatCount="indefinite" xlink:href="#J1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;10,15;0,0" dur="1.8s" repeatCount="indefinite" xlink:href="#J2"/></svg>`,
+
+lunge:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">AVANÇO COM HALTERES</text>
+<line x1="30" y1="162" x2="170" y2="162" stroke="#ccc" stroke-width="2"/>
+<g id="K1">
+  <circle cx="90" cy="62" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+  <line x1="90" y1="73" x2="90" y2="112" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+  <line x1="90" y1="112" x2="118" y2="140" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="118" y1="140" x2="120" y2="162" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <line x1="90" y1="112" x2="68" y2="135" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="68" y1="135" x2="66" y2="152" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+  <rect x="72" y="93" width="15" height="6" rx="3" fill="#666"/>
+  <rect x="103" y="93" width="15" height="6" rx="3" fill="#666"/>
+</g>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">passo largo · joelho traseiro quase no chão</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;18,0;0,0" dur="2.2s" repeatCount="indefinite" xlink:href="#K1"/></svg>`,
+
+pullover:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">PULLOVER NA POLIA</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<line x1="100" y1="28" x2="100" y2="56" stroke="#aaa" stroke-width="2"/>
+<rect x="84" y="54" width="32" height="7" rx="3.5" fill="#888"/>
+<circle cx="100" cy="80" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="100" y1="91" x2="100" y2="130" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="100" y1="130" x2="84" y2="158" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="100" y1="130" x2="116" y2="158" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="97" y1="100" x2="86" y2="60" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="L1"/>
+<line x1="103" y1="100" x2="114" y2="60" stroke="#1D9E75" stroke-width="5" stroke-linecap="round" id="L2"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">braços semiflexionados · movimento amplo</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,30;0,0" dur="2s" repeatCount="indefinite" xlink:href="#L1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0,30;0,0" dur="2s" repeatCount="indefinite" xlink:href="#L2"/></svg>`,
+
+lateral:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">ELEVAÇÃO LATERAL</text>
+<line x1="35" y1="162" x2="165" y2="162" stroke="#ccc" stroke-width="2"/>
+<circle cx="100" cy="65" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="100" y1="76" x2="100" y2="122" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="100" y1="122" x2="83" y2="150" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="100" y1="122" x2="117" y2="150" stroke="#444" stroke-width="7" stroke-linecap="round"/>
+<line x1="94" y1="93" x2="65" y2="100" stroke="#1D9E75" stroke-width="6" stroke-linecap="round" id="M1"/>
+<line x1="106" y1="93" x2="135" y2="100" stroke="#1D9E75" stroke-width="6" stroke-linecap="round" id="M2"/>
+<rect x="56" y="97" width="14" height="6" rx="3" fill="#666" id="M3"/>
+<rect x="130" y="97" width="14" height="6" rx="3" fill="#666" id="M4"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">sobe paralelo ao chão · lento e controlado</text>
+<animateTransform attributeName="transform" type="translate" values="0,0;-14,-20;0,0" dur="2s" repeatCount="indefinite" xlink:href="#M1"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;14,-20;0,0" dur="2s" repeatCount="indefinite" xlink:href="#M2"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-14,-20;0,0" dur="2s" repeatCount="indefinite" xlink:href="#M3"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;14,-20;0,0" dur="2s" repeatCount="indefinite" xlink:href="#M4"/></svg>`,
+
+extensor:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">CADEIRA EXTENSORA</text>
+<rect x="55" y="95" width="90" height="55" rx="6" fill="#ddd" stroke="#bbb" stroke-width="1.5"/>
+<rect x="120" y="65" width="28" height="58" rx="5" fill="#ccc" stroke="#bbb" stroke-width="1.5"/>
+<circle cx="104" cy="80" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="104" y1="91" x2="96" y2="118" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="96" y1="118" x2="70" y2="128" stroke="#444" stroke-width="7" stroke-linecap="round" id="N1"/>
+<line x1="70" y1="128" x2="56" y2="110" stroke="#444" stroke-width="6" stroke-linecap="round" id="N2"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">sobe explosivo · desce em 2 segundos</text>
+<animateTransform attributeName="transform" type="rotate" values="0 96 118;-32 96 118;0 96 118" dur="2s" repeatCount="indefinite" xlink:href="#N1"/>
+<animateTransform attributeName="transform" type="rotate" values="0 96 118;-32 96 118;0 96 118" dur="2s" repeatCount="indefinite" xlink:href="#N2"/></svg>`,
+
+hamstring:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">MESA FLEXORA</text>
+<rect x="35" y="98" width="130" height="14" rx="5" fill="#bbb"/>
+<rect x="45" y="112" width="10" height="38" rx="4" fill="#aaa"/>
+<rect x="145" y="112" width="10" height="38" rx="4" fill="#aaa"/>
+<ellipse cx="100" cy="95" rx="58" ry="10" fill="#1D9E75" opacity=".85"/>
+<circle cx="46" cy="88" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="148" y1="96" x2="162" y2="72" stroke="#444" stroke-width="7" stroke-linecap="round" id="O1"/>
+<rect x="160" y="70" width="16" height="8" rx="4" fill="#888" id="O2"/>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">quadril colado · desce devagar · sobe forte</text>
+<animateTransform attributeName="transform" type="rotate" values="0 148 96;-38 148 96;0 148 96" dur="2s" repeatCount="indefinite" xlink:href="#O1"/>
+<animateTransform attributeName="transform" type="rotate" values="0 148 96;-38 148 96;0 148 96" dur="2s" repeatCount="indefinite" xlink:href="#O2"/></svg>`,
+
+plank:`<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="190" fill="#f0f9f6"/>
+<text x="100" y="18" text-anchor="middle" font-size="10" fill="#1D9E75" font-weight="bold" font-family="sans-serif">PRANCHA + ABDOMINAIS</text>
+<line x1="25" y1="148" x2="175" y2="148" stroke="#ccc" stroke-width="2"/>
+<circle cx="46" cy="112" r="11" fill="#f4c07e" stroke="#d4952e" stroke-width="1.5"/>
+<line x1="46" y1="123" x2="154" y2="123" stroke="#1D9E75" stroke-width="8" stroke-linecap="round"/>
+<line x1="52" y1="123" x2="48" y2="148" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="64" y1="123" x2="60" y2="148" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="148" y1="123" x2="146" y2="148" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<line x1="156" y1="123" x2="162" y2="148" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+<rect x="76" y="88" width="48" height="24" rx="12" fill="#1D9E75"/>
+<text x="100" y="105" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold" font-family="sans-serif">30s</text>
+<text x="100" y="183" text-anchor="middle" font-size="9" fill="#aaa" font-family="sans-serif">prancha 30s + 15 abdominais · 3 rounds</text></svg>`
+};
+
+const days={
+  a:{title:'Treino A — Terça',sub:'Foco: Puxada + Quadríceps',ex:[
+    {n:'Agachamento livre',s:'4x8–10',t:'c',a:'squat',m:['Quadríceps','Glúteos','Core'],tip:'Desça até as coxas paralelas ao chão. Joelhos alinhados com os pés, peito aberto durante todo o movimento.'},
+    {n:'Remada curvada com barra',s:'4x8–10',t:'c',a:'row',m:['Costas','Bíceps','Core'],tip:'Tronco a 45°. Puxe a barra em direção ao umbigo e junte as escápulas no topo.'},
+    {n:'Supino inclinado com halteres',s:'3x10–12',t:'c',a:'bench',m:['Peitoral','Ombros','Tríceps'],tip:'Banco a 30–45°. Halteres descem até a linha do peito, sobe sem travar os cotovelos.'},
+    {n:'Pulldown (puxada na polia)',s:'3x10–12',t:'c',a:'pulldown',m:['Dorsais','Bíceps'],tip:'Puxe até a barra tocar o alto do peito. Não balance o tronco para trás.'},
+    {n:'Desenvolvimento com halteres',s:'3x10–12',t:'c',a:'press',m:['Ombros','Tríceps'],tip:'Empurra pra cima sem travar os cotovelos. Núcleo contraído o tempo todo.'},
+    {n:'Leg press (finisher)',s:'3x15',t:'i',a:'legpress',m:['Quadríceps','Glúteos'],tip:'Pés na largura do ombro. Não trave os joelhos no topo. Desça de forma controlada.'},
+  ]},
+  b:{title:'Treino B — Quinta',sub:'Foco: Empurrada + Posterior',ex:[
+    {n:'Levantamento terra',s:'4x6–8',t:'c',a:'deadlift',m:['Posterior','Lombar','Core'],tip:'Barra sobre o mediopé. Quadril desce, peito aberto, costas retas. Descanso: 90–120s.'},
+    {n:'Supino reto com barra',s:'4x8–10',t:'c',a:'bench',m:['Peitoral','Tríceps','Ombros'],tip:'Pegada um pouco mais larga que os ombros. Barra desce até o peito de forma controlada.'},
+    {n:'Agachamento goblet com haltere',s:'3x12',t:'c',a:'goblet',m:['Quadríceps','Glúteos'],tip:'Haltere na altura do peito. Cotovelos apontam pra baixo, postura ereta o tempo todo.'},
+    {n:'Remada unilateral com haltere',s:'3x10–12',t:'c',a:'row',m:['Costas','Bíceps'],tip:'Apoio no banco. Puxe o haltere em direção ao quadril, não ao ombro.'},
+    {n:'Rosca direta',s:'3x12',t:'i',a:'curl',m:['Bíceps'],tip:'Cotovelos fixos no tronco. Sobe com controle, desce devagar (2 segundos). Não balance.'},
+    {n:'Tríceps corda na polia',s:'3x12',t:'i',a:'triceps',m:['Tríceps'],tip:'Abre a corda na descida. Cotovelos fixos ao lado do tronco durante todo o movimento.'},
+  ]},
+  c:{title:'Treino C — Sexta',sub:'Foco: Funcional + Alta intensidade',ex:[
+    {n:'Avanço com halteres (caminhada)',s:'3x12 cada',t:'c',a:'lunge',m:['Glúteos','Quadríceps','Equilíbrio'],tip:'Passo largo, joelho traseiro quase toca o chão. Tronco ereto, olhar à frente.'},
+    {n:'Pullover na polia',s:'3x12',t:'c',a:'pullover',m:['Dorsais','Serrátil'],tip:'Braços semiflexionados. Movimento em arco amplo, sinta o alongamento dos dorsais.'},
+    {n:'Elevação lateral',s:'4x15',t:'i',a:'lateral',m:['Deltóide médio'],tip:'Sobe até os braços ficarem paralelos ao chão. Leve inclinação do tronco pra frente.'},
+    {n:'Cadeira extensora',s:'3x15',t:'i',a:'extensor',m:['Quadríceps'],tip:'Sobe explosivo, desce controlado (2s). Não trave o joelho no topo do movimento.'},
+    {n:'Mesa flexora',s:'3x12',t:'i',a:'hamstring',m:['Posterior de coxa'],tip:'Quadril colado no banco. Desce devagar, sobe com força.'},
+    {n:'Prancha + abdominais (circuito)',s:'3 rounds',t:'i',a:'plank',m:['Core','Abdômen'],tip:'30s de prancha + 15 abdominais crunch. Descanso de 30s entre rounds.'},
+  ]}
+};
+
+let open=null;
+function ns(s){const m=s.match(/^(\d+)/);return m?parseInt(m[1]):3;}
+
+function render(k){
+  const d=days[k];
+  document.getElementById('ht').textContent=d.title;
+  document.getElementById('hs').textContent=d.sub;
+  document.getElementById('se').textContent=d.ex.length;
+  document.getElementById('ss').textContent=d.ex.reduce((a,e)=>a+ns(e.s),0);
+  open=null;
+  const list=document.getElementById('list');
+  list.innerHTML='';
+  d.ex.forEach((ex,i)=>{
+    const el=document.createElement('div');
+    el.className='card';el.id='c'+i;
+    const bc=ex.t==='c'?'bc':'bi';
+    const bl=ex.t==='c'?'composto':'isolado';
+    const ms=ex.m.map(m=>`<span class="mt">${m}</span>`).join('');
+    el.innerHTML=`<div class="ch" onclick="tog(${i})">
+      <div class="num">${String(i+1).padStart(2,'0')}</div>
+      <div class="inf"><div class="en">${ex.n}</div><div class="em"><span class="es">${ex.s}</span><span class="badge ${bc}">${bl}</span></div></div>
+      <svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="body"><div class="abox">${A[ex.a]||''}</div>
+    <div class="det"><div class="dl">Execução</div><div class="dt">${ex.tip}</div><div class="mtags">${ms}</div></div></div>`;
+    list.appendChild(el);
+  });
+}
+
+function tog(i){
+  if(open!==null&&open!==i){const p=document.getElementById('c'+open);p&&p.classList.remove('open');}
+  const c=document.getElementById('c'+i);
+  c.classList.toggle('open');
+  open=c.classList.contains('open')?i:null;
+}
+
+function sw(k,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');render(k);
+}
+
+render('a');
+</script>
+</body>
+</html>
